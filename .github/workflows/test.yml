@@ -1,0 +1,28 @@
+name: テスト
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: sw.js の版の上げ忘れを調べる
+        if: github.event_name == 'pull_request'
+        run: sh tools/check-sw-version.sh "origin/$GITHUB_BASE_REF"
+      - name: 単体テスト
+        run: npm test
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: ブラウザ操作のテスト
+        run: npm run test:e2e
