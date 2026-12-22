@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../../icons/icon.svg">
+<link rel="stylesheet" href="style.css">
+<title>技術検証（手順1-1）</title>
+</head>
+<body>
+<h1>技術検証（手順1-1）</h1>
+<p>スマホで試すためのページです。記録は保存しません。</p>
+<p id="ready" role="status">準備中…</p>
+
+<section>
+<h2>1. 日本語PDF</h2>
+<p>「準備完了」が出たら、機内モードにしてから試します。</p>
+<label>試す宛名 <input id="pdf-name" value="髙﨑 𠮷田 渡邉"></label>
+<button id="pdf-make" disabled>PDFを作る（木10本・写真20枚）</button>
+<p id="pdf-result" role="status"></p>
+<p id="pdf-actions" hidden><button id="pdf-share">共有する</button> <a id="pdf-open" download="test.pdf">端末に保存</a></p>
+</section>
+
+<section>
+<h2>2. QRの読み取り</h2>
+<p>PCなど別の画面にこのページを開き、下のQRをスマホで読みます。PDFの2枚目を印刷すると、大きさ別に試せます。</p>
+<canvas id="qr-sample" role="img" aria-label="試験用のQR"></canvas>
+<button id="qr-start">カメラで読む</button>
+<p id="qr-result" role="status"></p>
+</section>
+
+<section>
+<h2>3. 樹高・傾斜</h2>
+<p id="sensor" role="status">「測り始める」を押してください</p>
+<button id="tilt-start">測り始める</button>
+<label>木までの水平距離（m） <input id="distance" type="number" inputmode="decimal" min="0" step="0.1" value="10"></label>
+<p>先に水平距離を入れ、カメラの十字を根元と梢に合わせます。</p>
+<button id="set-base" disabled>根元を測る</button>
+<button id="set-top" disabled>梢を測る</button>
+<p id="height-result" role="status"></p>
+<p>傾斜は、スマホの長い辺を幹に沿わせて押します（背面はカメラの出っ張りで傾くので使いません）。</p>
+<button id="set-lean" disabled>幹に沿わせた</button>
+<p id="lean-result" role="status"></p>
+</section>
+
+<section>
+<h2>4. GASとの通信</h2>
+<label>ウェブアプリのURL <input id="gas-url" type="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></label>
+<button id="gas-send">送って確かめる</button>
+<p id="gas-result" role="status"></p>
+</section>
+
+<section>
+<h2>結果</h2>
+<pre id="log"></pre>
+<button id="log-copy">結果をコピー</button>
+</section>
+
+<div id="finder" hidden>
+<video id="video" playsinline muted></video>
+<i id="cross"></i>
+<output id="live"></output>
+<div id="finder-buttons"><button id="finder-action" hidden></button><button id="finder-close">閉じる</button></div>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
