@@ -1,0 +1,7 @@
+:root{--bg:#f4f5f1;--ink:#1d2420;--sub:#5f6b63;--pri:#2f5d3a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,"Noto Sans JP",sans-serif}
+header{background:var(--pri);color:#fff;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top))}
+h1{font-size:18px;margin:0}
+main{max-width:860px;margin:0 auto;padding:16px}
+#app-version{color:var(--sub);font-size:14px}
