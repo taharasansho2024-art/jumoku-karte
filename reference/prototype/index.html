@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2f5d3a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<title>樹木カルテ</title>
+<style>
+:root{--bg:#f4f5f1;--card:#fff;--ink:#1d2420;--sub:#5f6b63;--line:#d9ddd5;--pri:#2f5d3a;--pri2:#e4eee5;
+--A:#2e7d32;--B1:#c9a400;--B2:#e07b00;--C:#c62828;--N:#8a918c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;padding-bottom:64px}
+header{position:sticky;top:0;z-index:5;background:var(--pri);color:#fff;display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top))}
+header h1{font-size:17px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header button{background:none;border:0;color:#fff;font-size:26px;line-height:1;padding:0 6px;cursor:pointer}
+#role{font-size:12px;background:rgba(255,255,255,.18);border-radius:10px;padding:2px 8px}
+main{max-width:860px;margin:0 auto;padding:12px 16px}
+nav#tabs{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav#tabs a{flex:1;text-align:center;padding:12px 0;color:var(--sub);text-decoration:none;font-size:14px}
+nav#tabs a.on{color:var(--pri);font-weight:700}
+a{color:var(--pri)}
+.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 10px;color:inherit;text-decoration:none}
+.ct{font-weight:700;font-size:16px}
+.sub{color:var(--sub);font-size:13px}
+.empty{color:var(--sub);text-align:center;padding:30px 0}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.end{justify-content:flex-end}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:9px 14px;font-size:15px;color:var(--ink);cursor:pointer}
+.btn.primary{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.warn{border-color:var(--C);color:var(--C)}
+.btn.sm{padding:5px 10px;font-size:13px}
+.btn:disabled{opacity:.5}
+label.f{display:block;margin:0 0 12px}
+label.f>span{display:block;font-size:13px;color:var(--sub);margin-bottom:3px}
+input,select,textarea{width:100%;font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+textarea{min-height:72px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 10px}
+.chk{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.chk label{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:16px;padding:4px 10px;background:#fff;font-size:14px}
+.chk input{width:auto;margin:0}
+fieldset{border:1px solid var(--line);border-radius:10px;padding:10px 12px 0;margin:0 0 14px;background:#fff}
+legend{font-weight:700;padding:0 6px}
+.badge{display:inline-block;min-width:34px;text-align:center;border-radius:6px;color:#fff;font-weight:700;padding:1px 7px;font-size:13px}
+.g-A{background:var(--A)}.g-B1{background:var(--B1)}.g-B2{background:var(--B2)}.g-C{background:var(--C)}.g-N{background:var(--N)}
+.chip{display:inline-block;margin:4px 6px 0 0;font-size:13px}
+.trow{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;text-decoration:none;color:inherit}
+.trow .no{font-weight:700;min-width:44px}
+.trow .mid{flex:1;min-width:0}
+.due{font-size:12px;color:var(--sub)}
+.due.over{color:var(--C);font-weight:700}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.filters button{border:1px solid var(--line);background:#fff;border-radius:16px;padding:4px 12px;font-size:13px;cursor:pointer}
+.filters button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;margin:6px 0 12px}
+.ph{position:relative}
+.ph img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;display:block;background:#ddd}
+.ph span{position:absolute;left:4px;top:4px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;border-radius:4px;padding:0 5px}
+.ph button{position:absolute;right:3px;top:3px;border:0;background:rgba(198,40,40,.85);color:#fff;border-radius:50%;width:22px;height:22px;cursor:pointer}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.cmp img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px}
+.tl{border-left:3px solid var(--line);padding-left:12px;margin-left:4px}
+.tl .card{margin-bottom:8px}
+h2{font-size:16px;margin:18px 0 8px}
+.kv{display:grid;grid-template-columns:7.5em 1fr;gap:2px 10px;font-size:14px}
+.kv dt{color:var(--sub)}.kv dd{margin:0}
+.note{background:#fff8e1;border:1px solid #f0d77a;border-radius:8px;padding:8px 10px;font-size:13px;margin:0 0 12px}
+.lock{background:var(--pri2);border-radius:8px;padding:6px 10px;font-size:13px;margin:0 0 12px}
+#toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#222;color:#fff;padding:8px 16px;border-radius:20px;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:20}
+#toast.on{opacity:.92}
+dialog{border:0;border-radius:12px;padding:16px;width:min(92vw,460px)}
+dialog h3{margin:0 0 12px}
+.hash{font-family:ui-monospace,monospace;font-size:11px;word-break:break-all}
+/* report */
+.rep{background:#fff;padding:18px;border-radius:8px}
+.rep h1{font-size:20px;margin:0 0 4px}
+.rep table{border-collapse:collapse;width:100%;font-size:12px;margin:6px 0 14px}
+.rep th,.rep td{border:1px solid #bbb;padding:4px 5px;vertical-align:top;text-align:left}
+.rep th{background:#eef1ec}
+.rep .blk{border:1px solid #bbb;border-radius:6px;padding:8px 10px;margin:0 0 10px;break-inside:avoid}
+.rep .blk img{width:150px;height:112px;object-fit:cover;float:right;margin:0 0 6px 10px;border-radius:4px}
+.rep .clear{clear:both}
+.rep svg{width:100%;height:auto;border:1px solid #bbb;border-radius:6px}
+@media print{
+ header,nav#tabs,.noprint,#toast{display:none!important}
+ body{background:#fff;padding:0;font-size:11pt}
+ main{max-width:none;padding:0}
+ .rep{padding:0}
+ .pb{break-before:page}
+ @page{size:A4;margin:14mm}
+}
+</style>
+</head>
+<body>
+<header><button id="back" aria-label="戻る" onclick="history.back()">‹</button><h1 id="title">樹木カルテ</h1><span id="role"></span></header>
+<main id="app"></main>
+<nav id="tabs"><a href="#/" id="tab-home">物件</a><a href="#/settings" id="tab-set">設定</a></nav>
+<div id="toast"></div>
+<script>
+'use strict';
+/* ===================== 基本ユーティリティ ===================== */
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const now=()=>new Date().toISOString();
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+const fmtDT=iso=>iso?new Date(iso).toLocaleString('ja-JP',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
+const go=hash=>{location.hash=hash};
+const cmpTree=(a,b)=>String(a.treeNo).localeCompare(String(b.treeNo),'ja',{numeric:true});
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2200)}
+function setTitle(t,back){$('#title').textContent=t;$('#back').style.visibility=back?'visible':'hidden';document.title=t+' | 樹木カルテ'}
+function qs(){return new URLSearchParams(location.hash.split('?')[1]||'')}
+
+/* ===================== 定数 ===================== */
+const GRADES={A:'健全',B1:'注意すべき被害',B2:'著しい被害',C:'不健全'};
+const GRADE_YEARS={A:3,B1:3,B2:1};
+const PHOTO_KINDS=['全体','根元','幹','大枝','樹冠','その他'];
+const TARGETS=['建物','車道','歩道・通路','駐車場','電線・通信線','遊具・ベンチ','墓地・石造物','隣地','その他'];
+const TRAFFIC=['常時多い','時々ある','少ない','ほぼなし'];
+const INSP_KIND=['初回','定期','台風・災害後','臨時'];
+const METHODS=['地上目視','双眼鏡','樹上点検','打診（木槌）'];
+const VIGOR=['1 良好','2 やや不良','3 不良','4 著しく不良'];
+const SEV=['なし','軽微','中程度','重度'];
+const PARTS=[
+ ['root','根元・根系',['腐朽・空洞','キノコ（子実体）','根の損傷・切断','根元の浮き上がり・土の亀裂','樹皮の欠損・剥離']],
+ ['trunk','幹',['腐朽・空洞','開口空洞','亀裂・割れ','キノコ（子実体）','樹皮の欠損・剥離','入皮・二又','傾斜']],
+ ['branch','大枝',['枯れ枝','亀裂・割れ','腐朽','折損・裂け跡','偏った重さ・過伸長','掛かり枝']],
+ ['crown','樹冠・枝葉',['枯れ枝が多い','葉量の減少','葉色の異常','樹冠の偏り','先枯れ']]];
+const PROPOSALS=['経過観察','枯れ枝除去','剪定（軽減）','支柱・ワイヤー','機器診断','伐採・更新'];
+const SPECIES=['ケヤキ','クスノキ','スギ','ヒノキ','クロマツ','アカマツ','ソメイヨシノ','ヤマザクラ','イチョウ','エノキ','ムクノキ','スダジイ','シラカシ','アラカシ','モミ','タブノキ','ヒマラヤスギ','メタセコイア','ユリノキ','プラタナス','コナラ','クヌギ','モミジ類','竹'];
+const DEFAULT_DISCLAIMER=`・本点検は地上（および樹上）からの目視による点検であり、すべての事故を防ぐことを保証するものではありません。
+・通常の点検では発見できない内部腐朽等による事故は、責任の範囲外とします。
+・賠償の上限は、契約に定める額（例：年間契約額）までとします。
+・処置の実施判断は所有者が行います。提案した処置を見送った場合の責任は所有者に帰属します。
+・大規模災害時は優先して出動しますが、到着時間は保証しません。
+・点検データは所有者のものであり、契約終了時に引き渡します。`;
+
+/* ===================== IndexedDB ===================== */
+const DB_NAME='jumoku-karte',DB_VER=1;
+let db;
+function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open(DB_NAME,DB_VER);
+ r.onupgradeneeded=()=>{const d=r.result;
+  const mk=(n,idx=[])=>{if(!d.objectStoreNames.contains(n)){const s=d.createObjectStore(n,{keyPath:'id'});idx.forEach(i=>s.createIndex(i,i))}};
+  mk('sites');mk('trees',['siteId']);mk('inspections',['treeId','siteId']);mk('assessments',['treeId','inspectionId','siteId']);
+  mk('treatments',['treeId','siteId']);mk('photos',['treeId','inspectionId','siteId']);mk('meta');
+  if(!d.objectStoreNames.contains('audit'))d.createObjectStore('audit',{keyPath:'seq',autoIncrement:true});
+ };
+ r.onsuccess=()=>{db=r.result;res()};r.onerror=()=>rej(r.error)})}
+const P=r=>new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const os=(s,m='readonly')=>db.transaction(s,m).objectStore(s);
+const get=(s,id)=>P(os(s).get(id));
+const all=s=>P(os(s).getAll());
+const byIdx=(s,i,v)=>P(os(s).index(i).getAll(v));
+
+/* ---- 監査ログ（ハッシュチェーン）：すべての保存・削除を追記のみで記録 ---- */
+async function sha256(data){
+ if(!(window.crypto&&crypto.subtle))return 'unavailable';
+ const buf=typeof data==='string'?new TextEncoder().encode(data):data;
+ const d=await crypto.subtle.digest('SHA-256',buf);
+ return [...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+function stable(o){if(Array.isArray(o))return '['+o.map(stable).join(',')+']';
+ if(o&&typeof o==='object'){return '{'+Object.keys(o).filter(k=>k!=='blob').sort().map(k=>JSON.stringify(k)+':'+stable(o[k])).join(',')+'}'}
+ return JSON.stringify(o===undefined?null:o)}
+const auditLine=r=>[r.store,r.recId,r.action,r.at,r.by,r.role,r.payloadHash,r.prev].join('|');
+let auditQueue=Promise.resolve();
+function audit(store,obj,action){
+ auditQueue=auditQueue.then(async()=>{
+  const head=(await get('meta','auditHead'))||{id:'auditHead',hash:'GENESIS',count:0};
+  const rec={store,recId:obj.id,action,at:now(),by:S.name||'',role:S.role,payloadHash:await sha256(stable(obj)),prev:head.hash};
+  rec.hash=await sha256(auditLine(rec));
+  await P(os('audit','readwrite').add(rec));
+  await P(os('meta','readwrite').put({id:'auditHead',hash:rec.hash,count:(head.count||0)+1,at:rec.at}));
+ });
+ return auditQueue;
+}
+async function put(s,obj,action='save'){obj.updatedAt=now();await P(os(s,'readwrite').put(obj));await audit(s,obj,action);return obj}
+async function del(s,id){await P(os(s,'readwrite').delete(id));await audit(s,{id},'delete')}
+async function verifyChain(){
+ const recs=(await all('audit')).sort((a,b)=>a.seq-b.seq);let prev='GENESIS';const broken=[];
+ const lastPayload={};
+ for(const r of recs){if(r.prev!==prev||await sha256(auditLine(r))!==r.hash)broken.push(r.seq);prev=r.hash;lastPayload[r.store+'/'+r.recId]=r};
+ const mismatch=[];
+ for(const s of ['sites','trees','inspections','assessments','treatments','photos']){
+  for(const o of await all(s)){const a=lastPayload[s+'/'+o.id];
+   if(!a||a.action==='delete'||a.payloadHash!==await sha256(stable(o)))mismatch.push(s+'/'+o.id);
+   if(s==='photos'&&o.blob&&o.blobHash&&o.blobHash!==await sha256(await o.blob.arrayBuffer()))mismatch.push('写真本体 '+o.id)}}
+ const head=await get('meta','auditHead');
+ return {count:recs.length,broken,mismatch,head:head?head.hash:'GENESIS'};
+}
+
+/* ===================== 設定 ===================== */
+let S={name:'',role:'recorder',qual:'',org:'',contact:'',disclaimer:DEFAULT_DISCLAIMER};
+async function loadSettings(){const m=await get('meta','settings');if(m)S={...S,...m.v};showRole()}
+async function saveSettings(){await P(os('meta','readwrite').put({id:'settings',v:S}));showRole()}
+function showRole(){$('#role').textContent=S.role==='assessor'?'判定者':'記録者'}
+
+/* ===================== データ集計 ===================== */
+function effective(list){const sup=new Set(list.map(x=>x.supersedes).filter(Boolean));return list.filter(x=>!sup.has(x.id))}
+const later=(a,b)=>(a.date+a.createdAt)>(b.date+b.createdAt);
+function latestBy(list,key='treeId'){const m={};for(const x of list){const k=x[key];if(!m[k]||later(x,m[k]))m[k]=x}return m}
+async function siteData(siteId){
+ const [trees,insps,asms,trts]=await Promise.all([byIdx('trees','siteId',siteId),byIdx('inspections','siteId',siteId),byIdx('assessments','siteId',siteId),byIdx('treatments','siteId',siteId)]);
+ return {trees:trees.sort(cmpTree),insps,asms,trts};
+}
+function nextDue(a){
+ if(!a)return null;
+ if(a.grade==='C')return {label:'速やかに処置',over:true};
+ let d=a.nextDate;
+ if(!d){const x=new Date(a.date);x.setFullYear(x.getFullYear()+GRADE_YEARS[a.grade]);d=x.toISOString().slice(0,10)}
+ return {label:'次回点検 '+d,date:d,over:d<today()};
+}
+const badge=g=>g?`<span class="badge g-${g}">${g}</span>`:'<span class="badge g-N">未</span>';
+function partsSummary(i){
+ if(!i||!i.parts)return '';
+ return PARTS.map(([k,l])=>{const p=i.parts[k];if(!p)return '';const sym=(p.sym||[]).join('・');
+  if((p.sev||'なし')==='なし'&&!sym)return '';return `${l}：${p.sev||''}${sym?'（'+sym+'）':''}`}).filter(Boolean).join('／')||'特記なし';
+}
+async function chainIds(i){const ids=[i.id];let cur=i;while(cur.supersedes){ids.push(cur.supersedes);cur=await get('inspections',cur.supersedes);if(!cur)break}return ids}
+async function photosOf(i){const ids=await chainIds(i);let r=[];for(const id of ids)r=r.concat(await byIdx('photos','inspectionId',id));return r.sort((a,b)=>a.takenAt<b.takenAt?-1:1)}
+const purl=p=>{if(!p._u)p._u=URL.createObjectURL(p.blob);return p._u};
+
+/* ===================== 写真・GPS ===================== */
+function getPos(maxAge=30000){return new Promise(res=>{if(!navigator.geolocation)return res(null);
+ navigator.geolocation.getCurrentPosition(p=>res({lat:+p.coords.latitude.toFixed(7),lng:+p.coords.longitude.toFixed(7),acc:Math.round(p.coords.accuracy)}),()=>res(null),{enableHighAccuracy:true,timeout:15000,maximumAge:maxAge})})}
+async function compress(file,stampText,max=1600,q=0.75){
+ let src,w,hh;
+ try{src=await createImageBitmap(file);w=src.width;hh=src.height}
+ catch(e){src=await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=URL.createObjectURL(file)});w=src.naturalWidth;hh=src.naturalHeight}
+ const k=Math.min(1,max/Math.max(w,hh));const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(hh*k);
+ const g=c.getContext('2d');g.drawImage(src,0,0,c.width,c.height);
+ if(stampText){const fs=Math.max(14,Math.round(c.width/45));g.font=`bold ${fs}px sans-serif`;const pad=fs*0.5;
+  const tw=g.measureText(stampText).width;g.fillStyle='rgba(0,0,0,.55)';g.fillRect(0,c.height-fs-pad*2,tw+pad*2,fs+pad*2);
+  g.fillStyle='#fff';g.fillText(stampText,pad,c.height-pad-fs*0.15)}
+ return await new Promise(r=>c.toBlob(r,'image/jpeg',q));
+}
+
+/* ===================== ダイアログ ===================== */
+function dialog(title,inner,ok='保存'){return new Promise(res=>{const dl=document.createElement('dialog');
+ dl.innerHTML=`<form method="dialog"><h3>${h(title)}</h3>${inner}<div class="row end"><button value="cancel" class="btn" formnovalidate>キャンセル</button><button value="ok" class="btn primary">${h(ok)}</button></div></form>`;
+ document.body.appendChild(dl);
+ dl.addEventListener('close',()=>{const f=dl.querySelector('form');const data=dl.returnValue==='ok'?Object.fromEntries(new FormData(f)):null;dl.remove();res(data)});
+ dl.showModal()})}
+
+/* ===================== 画面：物件一覧 ===================== */
+async function viewHome(){
+ setTitle('物件一覧',false);
+ const [sites,trees,asms]=await Promise.all([all('sites'),all('trees'),all('assessments')]);
+ const latest=latestBy(effective(asms));
+ app.innerHTML=`<div class="bar"><button class="btn primary" onclick="go('#/site/new')">＋ 物件を追加</button></div>`+
+ (sites.length?sites.sort((a,b)=>a.name.localeCompare(b.name,'ja')).map(s=>{
+  const ts=trees.filter(t=>t.siteId===s.id);const c={A:0,B1:0,B2:0,C:0,N:0};let over=0;
+  ts.forEach(t=>{const a=latest[t.id];c[a?a.grade:'N']++;const d=nextDue(a);if(d&&d.over)over++});
+  return `<a class="card" href="#/site/${s.id}"><div class="ct">${h(s.name)}</div>
+  <div class="sub">${h(s.owner||'')}　${ts.length}本${over?`　<b style="color:var(--C)">要対応・期限超過 ${over}本</b>`:''}</div>
+  <div>${['A','B1','B2','C'].map(g=>c[g]?`<span class="chip">${badge(g)} ${c[g]}</span>`:'').join('')}${c.N?`<span class="chip">${badge()} ${c.N}</span>`:''}</div></a>`}).join('')
+ :'<p class="empty">物件がありません。<br>まず物件（神社・学校・管理地など）を登録します。</p>');
+}
+
+/* ===================== 画面：物件の登録・編集 ===================== */
+async function viewSiteEdit(id){
+ const s=id?await get('sites',id):{id:uid(),name:'',owner:'',person:'',contact:'',address:'',contract:'',createdAt:now()};
+ setTitle(id?'物件の編集':'物件の追加',true);
+ app.innerHTML=`<form id="f">
+ <label class="f"><span>物件名 *</span><input name="name" required value="${h(s.name)}" placeholder="例：○○神社 境内"></label>
+ <label class="f"><span>所有者・管理者</span><input name="owner" value="${h(s.owner)}"></label>
+ <div class="grid2"><label class="f"><span>先方担当者</span><input name="person" value="${h(s.person)}"></label>
+ <label class="f"><span>連絡先</span><input name="contact" value="${h(s.contact)}"></label></div>
+ <label class="f"><span>所在地</span><input name="address" value="${h(s.address)}"></label>
+ <label class="f"><span>契約内容メモ（契約期間・点検頻度・本数など）</span><textarea name="contract">${h(s.contract)}</textarea></label>
+ <div class="row end"><button class="btn primary">保存</button></div></form>`;
+ $('#f').onsubmit=async e=>{e.preventDefault();Object.assign(s,Object.fromEntries(new FormData(e.target)));await put('sites',s);toast('保存しました');location.replace('#/site/'+s.id)};
+}
+
+/* ===================== 画面：物件（木の一覧） ===================== */
+async function viewSite(id){
+ const s=await get('sites',id);if(!s)return notFound();
+ setTitle(s.name,true);
+ const d=await siteData(id);
+ const asm=latestBy(effective(d.asms));
+ const insF=latestBy(effective(d.insps).filter(i=>i.status==='final'));
+ const drafts=new Set(d.insps.filter(i=>i.status==='draft').map(i=>i.treeId));
+ const rows=d.trees.map(t=>{const a=asm[t.id],i=insF[t.id],due=nextDue(a);
+  const f=['all'];if(a&&(a.grade==='B2'||a.grade==='C'))f.push('risk');if(due&&due.over)f.push('over');if(!a)f.push('none');if(drafts.has(t.id))f.push('draft');
+  return `<a class="trow" data-f="${f.join(' ')}" href="#/tree/${t.id}">${badge(a&&a.grade)}<span class="no">${h(t.treeNo)}</span>
+  <span class="mid"><div>${h(t.species||'樹種未入力')}　<span class="sub">${t.girth?'幹周'+h(t.girth)+'cm':''}</span></div>
+  <div class="due ${due&&due.over?'over':''}">${due?h(due.label):'未判定'}${i?'　最終点検 '+h(i.date):''}${drafts.has(t.id)?'　<b>下書きあり</b>':''}</div></span></a>`}).join('');
+ app.innerHTML=`<div class="card"><div class="sub">${h(s.owner||'')}　${h(s.address||'')}</div>${s.contract?`<div class="sub">${h(s.contract)}</div>`:''}
+ <div class="row" style="margin-top:6px"><a href="#/site/${id}/edit" class="btn sm">物件を編集</a></div></div>
+ <div class="bar"><button class="btn primary" onclick="go('#/site/${id}/tree/new')">＋ 木を登録</button>
+ <button class="btn" onclick="go('#/report/${id}')">報告書</button><button class="btn" onclick="exportCSV('${id}')">CSV出力</button></div>
+ <div class="filters" id="flt"><button data-k="all" class="on">すべて ${d.trees.length}</button><button data-k="risk">要対応（B2・C）</button><button data-k="over">期限超過</button><button data-k="none">未判定</button><button data-k="draft">下書き</button></div>
+ <div id="list">${rows||'<p class="empty">木が登録されていません。</p>'}</div>`;
+ $('#flt').onclick=e=>{const k=e.target.dataset.k;if(!k)return;[...$('#flt').children].forEach(b=>b.classList.toggle('on',b===e.target));
+  document.querySelectorAll('#list .trow').forEach(r=>r.style.display=r.dataset.f.split(' ').includes(k)?'':'none')};
+}
+
+/* ===================== 画面：木の登録・編集 ===================== */
+async function viewTreeEdit(siteId,id){
+ let t;
+ if(id){t=await get('trees',id);if(!t)return notFound()}
+ else{const ts=await byIdx('trees','siteId',siteId);const mx=ts.reduce((m,x)=>Math.max(m,parseInt(x.treeNo)||0),0);
+  t={id:uid(),siteId,treeNo:String(mx+1).padStart(3,'0'),species:'',girth:'',height:'',spread:'',lat:'',lng:'',acc:'',targets:[],traffic:'',note:'',createdAt:now()}}
+ setTitle(id?'木の編集':'木の登録',true);
+ app.innerHTML=`<form id="f">
+ <div class="grid2"><label class="f"><span>木番号 *</span><input name="treeNo" required value="${h(t.treeNo)}"></label>
+ <label class="f"><span>樹種</span><input name="species" list="sp" value="${h(t.species)}"></label></div>
+ <datalist id="sp">${SPECIES.map(x=>`<option value="${x}">`).join('')}</datalist>
+ <div class="grid3"><label class="f"><span>幹周 cm（地上1.2m）</span><input name="girth" inputmode="decimal" value="${h(t.girth)}"></label>
+ <label class="f"><span>樹高 m</span><input name="height" inputmode="decimal" value="${h(t.height)}"></label>
+ <label class="f"><span>枝張り m</span><input name="spread" inputmode="decimal" value="${h(t.spread)}"></label></div>
+ <fieldset><legend>位置</legend>
+ <div class="grid2"><label class="f"><span>緯度</span><input name="lat" inputmode="decimal" value="${h(t.lat)}"></label>
+ <label class="f"><span>経度</span><input name="lng" inputmode="decimal" value="${h(t.lng)}"></label></div>
+ <div class="row" style="margin-bottom:12px"><button type="button" class="btn" id="gps">現在地を取得</button><span class="sub" id="acc">${t.acc?'精度 ±'+h(t.acc)+'m':''}</span></div>
+ <input type="hidden" name="acc" value="${h(t.acc)}"></fieldset>
+ <fieldset><legend>倒れた場合の到達範囲にあるもの</legend>
+ <div class="chk">${TARGETS.map(x=>`<label><input type="checkbox" name="targets" value="${x}" ${t.targets.includes(x)?'checked':''}>${x}</label>`).join('')}</div>
+ <label class="f"><span>人の通行</span><select name="traffic"><option value="">―</option>${TRAFFIC.map(x=>`<option ${t.traffic===x?'selected':''}>${x}</option>`).join('')}</select></label>
+ </fieldset>
+ <label class="f"><span>備考（由緒・保護樹指定・過去の処置など）</span><textarea name="note">${h(t.note)}</textarea></label>
+ <div class="row end">${id?`<button type="button" class="btn warn" id="delt">削除</button>`:''}<button class="btn primary">${id?'保存':'保存して初回点検へ'}</button></div></form>`;
+ $('#gps').onclick=async()=>{$('#acc').textContent='取得中…';const p=await getPos(0);
+  if(!p){$('#acc').textContent='取得できませんでした（https で開いているか、位置情報の許可を確認）';return}
+  const f=$('#f');f.lat.value=p.lat;f.lng.value=p.lng;f.acc.value=p.acc;$('#acc').textContent='精度 ±'+p.acc+'m'+(p.acc>15?'（樹冠下は誤差が大きくなります）':'')};
+ if(id)$('#delt').onclick=async()=>{const n=(await byIdx('inspections','treeId',id)).length;
+  if(n){alert('点検記録がある木は削除できません（記録の保全のため）。');return}
+  if(confirm('この木を削除しますか？')){await del('trees',id);location.replace('#/site/'+t.siteId)}};
+ $('#f').onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target);
+  Object.assign(t,Object.fromEntries(fd));t.targets=fd.getAll('targets');
+  await put('trees',t);toast('保存しました');location.replace(id?'#/tree/'+t.id:'#/tree/'+t.id+'/inspect')};
+}
+
+/* ===================== 画面：木のカルテ ===================== */
+async function viewTree(id){
+ const t=await get('trees',id);if(!t)return notFound();
+ const s=await get('sites',t.siteId);
+ setTitle(`No.${t.treeNo} ${t.species||''}`,true);
+ const [insps,asms,trts,photos]=await Promise.all([byIdx('inspections','treeId',id),byIdx('assessments','treeId',id),byIdx('treatments','treeId',id),byIdx('photos','treeId',id)]);
+ const effA=effective(asms),effI=effective(insps);
+ const la=latestBy(effA)[id],due=nextDue(la);
+ const draft=insps.find(i=>i.status==='draft');
+ // 写真比較：種類ごとに最新2枚
+ const cmp=PHOTO_KINDS.map(k=>{const ps=photos.filter(p=>p.kind===k).sort((a,b)=>a.takenAt<b.takenAt?1:-1);
+  if(ps.length<1)return '';const two=ps.slice(0,2).reverse();
+  return `<div class="sub">${k}</div><div class="cmp">${two.map(p=>`<div><img src="${purl(p)}" onclick="window.open(this.src)"><div class="sub">${h(p.takenAt.slice(0,10))}</div></div>`).join('')}</div>`}).join('');
+ const tl=[...effI.map(i=>({t:'i',x:i})),...effA.map(a=>({t:'a',x:a}))].sort((a,b)=>later(a.x,b.x)?-1:1).map(({t:ty,x})=>ty==='i'
+  ?`<a class="card" href="#/insp/${x.id}"><div><b>${h(x.date)}</b> 点検（${h(x.kind)}）${x.status==='draft'?' <span class="badge g-N">下書き</span>':''}${x.supersedes?' <span class="sub">訂正版</span>':''}</div>
+    <div class="sub">樹勢 ${h(x.vigor||'―')}／${h(partsSummary(x))}</div><div class="sub">記録者 ${h(x.recorder)}</div></a>`
+  :`<div class="card"><div>${badge(x.grade)} <b>${h(x.date)}</b> 判定　${h(GRADES[x.grade])}${x.supersedes?' <span class="sub">再判定</span>':''}</div>
+    <div class="sub">${h(x.opinion||'')}</div><div class="sub">判定者 ${h(x.assessor)}（${h(x.qual||'資格未記入')}）／処置提案 ${h((x.proposals||[]).join('、')||'なし')}</div></div>`).join('');
+ const tr=trts.sort((a,b)=>a.createdAt<b.createdAt?1:-1).map(x=>`<div class="card"><div><b>${h(x.proposal)}</b>　<span class="badge ${x.status==='見送り'?'g-C':x.status==='実施済み'?'g-A':'g-N'}">${h(x.status)}</span></div>
+  ${x.events.map(e=>`<div class="sub">${h(e.date)}　${h(e.label)}${e.by?'（'+h(e.by)+'）':''}${e.memo?'：'+h(e.memo):''}</div>`).join('')}
+  <div class="row" style="margin-top:6px">${x.status!=='実施済み'?`<button class="btn sm" onclick="decide('${x.id}')">所有者の判断を記録</button><button class="btn sm" onclick="markDone('${x.id}')">実施済みにする</button>`:''}</div></div>`).join('');
+ app.innerHTML=`<div class="card">
+ <div class="row">${badge(la&&la.grade)}<b>${la?h(GRADES[la.grade]):'未判定'}</b><span class="due ${due&&due.over?'over':''}">${due?h(due.label):''}</span></div>
+ <dl class="kv" style="margin-top:8px"><dt>物件</dt><dd><a href="#/site/${t.siteId}">${h(s?s.name:'')}</a></dd>
+ <dt>寸法</dt><dd>幹周 ${h(t.girth||'―')}cm／樹高 ${h(t.height||'―')}m／枝張り ${h(t.spread||'―')}m</dd>
+ <dt>位置</dt><dd>${t.lat?`${h(t.lat)}, ${h(t.lng)}${t.acc?' (±'+h(t.acc)+'m)':''}　<a href="https://www.google.com/maps?q=${h(t.lat)},${h(t.lng)}" target="_blank" rel="noopener">地図</a>`:'未取得'}</dd>
+ <dt>到達範囲</dt><dd>${h(t.targets.join('、')||'―')}</dd><dt>人の通行</dt><dd>${h(t.traffic||'―')}</dd>
+ ${t.note?`<dt>備考</dt><dd>${h(t.note)}</dd>`:''}</dl>
+ <div class="row" style="margin-top:8px"><a class="btn sm" href="#/tree/${id}/edit">木の情報を編集</a></div></div>
+ <div class="bar">${draft?`<button class="btn primary" onclick="go('#/insp/${draft.id}')">下書きの点検を続ける</button>`:`<button class="btn primary" onclick="go('#/tree/${id}/inspect')">点検を記録</button>`}</div>
+ ${tr?`<h2>処置</h2>${tr}`:''}
+ ${cmp?`<h2>写真の比較（種類ごとに直近2回）</h2>${cmp}`:''}
+ <h2>履歴</h2><div class="tl">${tl||'<p class="sub">記録はまだありません。</p>'}</div>`;
+}
+
+/* ===================== 画面：点検記録 ===================== */
+async function viewInspection(treeId,id){
+ let i=id?await get('inspections',id):null;
+ if(id&&!i)return notFound();
+ const t=await get('trees',i?i.treeId:treeId);if(!t)return notFound();
+ if(!i){
+  const prev=await byIdx('inspections','treeId',t.id);
+  const d=prev.find(x=>x.status==='draft');if(d){location.replace('#/insp/'+d.id);return}
+  i={id:uid(),treeId:t.id,siteId:t.siteId,date:today(),kind:prev.length?'定期':'初回',methods:['地上目視'],vigor:'',parts:{},lean:'',aerial:'',memo:'',recorder:S.name,status:'draft',createdAt:now(),_unsaved:true};
+ }
+ if(i.status==='final')return viewInspReadonly(i,t);
+ setTitle(`点検 No.${t.treeNo}`,true);
+ const P_=(k)=>i.parts[k]||{sev:'なし',sym:[],memo:''};
+ app.innerHTML=`${!S.name?'<div class="note">設定で記録者名を入力してください（記録に残ります）。</div>':''}
+ <div class="note">記録欄には<b>観察した事実</b>を書きます。危険度の評価や「倒れそう」等の判断は判定者欄で行います。</div>
+ <form id="f">
+ <div class="grid2"><label class="f"><span>点検日</span><input type="date" name="date" value="${h(i.date)}"></label>
+ <label class="f"><span>種別</span><select name="kind">${INSP_KIND.map(x=>`<option ${i.kind===x?'selected':''}>${x}</option>`).join('')}</select></label></div>
+ <span class="sub">点検方法</span><div class="chk">${METHODS.map(x=>`<label><input type="checkbox" name="methods" value="${x}" ${i.methods.includes(x)?'checked':''}>${x}</label>`).join('')}</div>
+ <div class="grid2"><label class="f"><span>樹勢</span><select name="vigor"><option value="">―</option>${VIGOR.map(x=>`<option ${i.vigor===x?'selected':''}>${x}</option>`).join('')}</select></label>
+ <label class="f"><span>傾斜（度・任意）</span><input name="lean" inputmode="decimal" value="${h(i.lean)}"></label></div>
+ ${PARTS.map(([k,l,syms])=>{const p=P_(k);return `<fieldset><legend>${l}</legend>
+  <div class="chk">${SEV.map(x=>`<label><input type="radio" name="p_${k}_sev" value="${x}" ${(p.sev||'なし')===x?'checked':''}>${x}</label>`).join('')}</div>
+  <div class="chk">${syms.map(x=>`<label><input type="checkbox" name="p_${k}_sym" value="${x}" ${(p.sym||[]).includes(x)?'checked':''}>${x}</label>`).join('')}</div>
+  <label class="f"><span>位置・大きさなど（例：北側 地上0.5m 開口 幅15cm）</span><input name="p_${k}_memo" value="${h(p.memo)}"></label></fieldset>`}).join('')}
+ <label class="f"><span>樹上点検の所見</span><textarea name="aerial">${h(i.aerial)}</textarea></label>
+ <label class="f"><span>その他の記録</span><textarea name="memo">${h(i.memo)}</textarea></label>
+ <fieldset><legend>写真</legend><div class="row">${PHOTO_KINDS.map(k=>`<button type="button" class="btn sm" data-k="${k}">＋${k}</button>`).join('')}</div>
+ <input type="file" id="cam" accept="image/*" capture="environment" hidden><div class="photos" id="phs"></div></fieldset>
+ <label class="f"><span>記録者</span><input name="recorder" value="${h(i.recorder||S.name)}"></label>
+ <div class="row end">${i._unsaved?'':'<button type="button" class="btn warn" id="deld">下書きを削除</button>'}
+ <button type="button" class="btn" id="save">下書き保存</button><button type="button" class="btn primary" id="fin">確定</button></div></form>`;
+ const f=$('#f');
+ const collect=()=>{const fd=new FormData(f);
+  ['date','kind','vigor','lean','aerial','memo','recorder'].forEach(k=>i[k]=fd.get(k)||'');
+  i.methods=fd.getAll('methods');
+  PARTS.forEach(([k])=>{i.parts[k]={sev:fd.get(`p_${k}_sev`)||'なし',sym:fd.getAll(`p_${k}_sym`),memo:fd.get(`p_${k}_memo`)||''}})};
+ const saveDraft=async()=>{collect();delete i._unsaved;await put('inspections',i,'draft-save')};
+ const renderPhotos=async()=>{const ps=await byIdx('photos','inspectionId',i.id);
+  $('#phs').innerHTML=ps.map(p=>`<div class="ph"><img src="${purl(p)}"><span>${h(p.kind)}</span><button type="button" data-del="${p.id}">×</button></div>`).join('')};
+ renderPhotos();
+ let kind='全体';
+ f.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{kind=b.dataset.k;$('#cam').value='';$('#cam').click()});
+ $('#cam').onchange=async e=>{const file=e.target.files[0];if(!file)return;toast('写真を保存中…');
+  await saveDraft();const pos=await getPos();const ts=new Date();
+  const stamp=`No.${t.treeNo} ${kind} ${ts.toLocaleString('ja-JP')}${pos?` ${pos.lat.toFixed(5)},${pos.lng.toFixed(5)}`:''}`;
+  const blob=await compress(file,stamp);
+  const p={id:uid(),treeId:t.id,siteId:t.siteId,inspectionId:i.id,kind,takenAt:ts.toISOString(),lat:pos?pos.lat:null,lng:pos?pos.lng:null,size:blob.size,blob,blobHash:await sha256(await blob.arrayBuffer()),createdAt:now()};
+  await put('photos',p,'photo-add');
+  if(pos&&!t.lat&&pos.acc<=30){t.lat=pos.lat;t.lng=pos.lng;t.acc=pos.acc;await put('trees',t)}
+  renderPhotos();toast(`${kind}の写真を保存（${Math.round(blob.size/1024)}KB）`)};
+ $('#phs').onclick=async e=>{const id=e.target.dataset.del;if(id&&confirm('この写真を削除しますか？（下書き中のみ可能）')){await del('photos',id);renderPhotos()}};
+ $('#save').onclick=async()=>{await saveDraft();toast('下書きを保存しました')};
+ if($('#deld'))$('#deld').onclick=async()=>{if(!confirm('下書きと写真を削除しますか？'))return;
+  for(const p of await byIdx('photos','inspectionId',i.id))await del('photos',p.id);await del('inspections',i.id);location.replace('#/tree/'+t.id)};
+ $('#fin').onclick=async()=>{collect();if(!i.recorder){alert('記録者名を入力してください');return}
+  if(!confirm('確定すると、この記録は編集できなくなります。\n（誤りは「訂正版」として新しく記録し、元の記録も残ります）'))return;
+  i.status='final';i.finalizedAt=now();delete i._unsaved;await put('inspections',i,'finalize');toast('確定しました');location.replace('#/insp/'+i.id)};
+}
+async function viewInspReadonly(i,t){
+ setTitle(`点検 No.${t.treeNo} ${i.date}`,true);
+ const photos=await photosOf(i);
+ const asms=(await byIdx('assessments','inspectionId',i.id));
+ const sup=await byIdx('inspections','treeId',t.id);const newer=sup.find(x=>x.supersedes===i.id);
+ app.innerHTML=`<div class="lock">確定済み（${h(fmtDT(i.finalizedAt))}）。この記録は変更できません。${newer?`<br><b>この記録には訂正版があります → <a href="#/insp/${newer.id}">訂正版を見る</a></b>`:''}${i.supersedes?`<br>この記録は <a href="#/insp/${i.supersedes}">前の版</a> の訂正版です。`:''}</div>
+ <div class="card"><dl class="kv"><dt>点検日</dt><dd>${h(i.date)}（${h(i.kind)}）</dd><dt>方法</dt><dd>${h(i.methods.join('、'))}</dd>
+ <dt>樹勢</dt><dd>${h(i.vigor||'―')}</dd>${i.lean?`<dt>傾斜</dt><dd>${h(i.lean)}度</dd>`:''}
+ ${PARTS.map(([k,l])=>{const p=i.parts[k]||{};return `<dt>${l}</dt><dd>${h(p.sev||'なし')}${(p.sym||[]).length?'：'+h(p.sym.join('、')):''}${p.memo?'<br><span class="sub">'+h(p.memo)+'</span>':''}</dd>`}).join('')}
+ ${i.aerial?`<dt>樹上所見</dt><dd>${h(i.aerial)}</dd>`:''}${i.memo?`<dt>その他</dt><dd>${h(i.memo)}</dd>`:''}
+ <dt>記録者</dt><dd>${h(i.recorder)}</dd></dl></div>
+ <div class="photos">${photos.map(p=>`<div class="ph"><img src="${purl(p)}" onclick="window.open(this.src)"><span>${h(p.kind)}</span></div>`).join('')}</div>
+ ${asms.length?'<h2>この点検に基づく判定</h2>'+asms.sort((a,b)=>a.createdAt<b.createdAt?1:-1).map(a=>`<div class="card">${badge(a.grade)} ${h(a.date)}　${h(a.assessor)}<div class="sub">${h(a.opinion)}</div></div>`).join(''):''}
+ <div class="bar">${S.role==='assessor'&&!newer?`<button class="btn primary" onclick="go('#/insp/${i.id}/assess')">${asms.length?'再判定する':'判定する'}</button>`:''}
+ ${!newer?`<button class="btn" id="corr">訂正版を作成</button>`:''}<a class="btn" href="#/tree/${t.id}">カルテへ</a></div>
+ ${S.role!=='assessor'&&!asms.length?'<p class="sub">判定は判定者（樹木医）モードで行います。設定から切り替えられます。</p>':''}`;
+ if($('#corr'))$('#corr').onclick=async()=>{if(!confirm('この記録を元に訂正版（下書き）を作成します。元の記録は残ります。'))return;
+  const n=JSON.parse(JSON.stringify(i));Object.assign(n,{id:uid(),status:'draft',supersedes:i.id,createdAt:now(),recorder:S.name||i.recorder});delete n.finalizedAt;
+  await put('inspections',n,'correction');go('#/insp/'+n.id)};
+}
+
+/* ===================== 画面：判定（判定者のみ） ===================== */
+async function viewAssess(inspId){
+ const i=await get('inspections',inspId);if(!i)return notFound();
+ const t=await get('trees',i.treeId);
+ setTitle(`判定 No.${t.treeNo}`,true);
+ if(S.role!=='assessor'){app.innerHTML='<p class="empty">判定は判定者モードでのみ入力できます。</p>';return}
+ if(i.status!=='final'){app.innerHTML='<p class="empty">確定済みの点検記録にのみ判定できます。</p>';return}
+ const prev=effective(await byIdx('assessments','inspectionId',i.id))[0];
+ const photos=await photosOf(i);
+ app.innerHTML=`<div class="card"><b>${h(i.date)} 点検（${h(i.kind)}）</b> 記録者 ${h(i.recorder)}
+ <div class="sub">樹勢 ${h(i.vigor||'―')}／${h(partsSummary(i))}</div>${i.aerial?`<div class="sub">樹上：${h(i.aerial)}</div>`:''}${i.memo?`<div class="sub">${h(i.memo)}</div>`:''}
+ <div class="sub">到達範囲：${h(t.targets.join('、')||'―')}／通行：${h(t.traffic||'―')}</div></div>
+ <div class="photos">${photos.map(p=>`<div class="ph"><img src="${purl(p)}" onclick="window.open(this.src)"><span>${h(p.kind)}</span></div>`).join('')}</div>
+ ${prev?`<div class="note">既存の判定（${h(prev.grade)}・${h(prev.date)}）があります。保存すると再判定として記録され、前の判定も履歴に残ります。</div>`:''}
+ <form id="f">
+ <span class="sub">判定</span><div class="chk">${Object.entries(GRADES).map(([g,l])=>`<label><input type="radio" name="grade" value="${g}" required ${prev&&prev.grade===g?'checked':''}>${badge(g)} ${l}</label>`).join('')}</div>
+ <label class="f"><span>所見</span><textarea name="opinion" required>${h(prev?prev.opinion:'')}</textarea></label>
+ <span class="sub">処置の提案</span><div class="chk">${PROPOSALS.map(x=>`<label><input type="checkbox" name="proposals" value="${x}">${x}</label>`).join('')}</div>
+ <label class="f"><span>処置の具体的内容（範囲・時期の目安）</span><input name="proposalNote"></label>
+ <label class="f"><span>次回点検日（空欄なら A・B1=3年後、B2=1年後）</span><input type="date" name="nextDate"></label>
+ <div class="grid2"><label class="f"><span>判定者 *</span><input name="assessor" required value="${h(S.name)}"></label>
+ <label class="f"><span>資格・登録番号</span><input name="qual" value="${h(S.qual)}"></label></div>
+ <label class="f"><span>判定日</span><input type="date" name="date" value="${today()}"></label>
+ <div class="row end"><button class="btn primary">判定を確定</button></div></form>`;
+ $('#f').onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target);
+  const a={id:uid(),inspectionId:i.id,treeId:t.id,siteId:t.siteId,grade:fd.get('grade'),opinion:fd.get('opinion'),proposals:fd.getAll('proposals'),proposalNote:fd.get('proposalNote'),
+   nextDate:fd.get('nextDate')||'',assessor:fd.get('assessor'),qual:fd.get('qual'),date:fd.get('date')||today(),supersedes:prev?prev.id:undefined,createdAt:now()};
+  if(!confirm(`判定 ${a.grade} を確定します。確定後は変更できません。`))return;
+  await put('assessments',a,'assess');
+  const acts=a.proposals.filter(x=>x!=='経過観察');
+  if(acts.length){const tr={id:uid(),treeId:t.id,siteId:t.siteId,assessmentId:a.id,proposal:acts.join('、')+(a.proposalNote?'（'+a.proposalNote+'）':''),status:'提案中',
+   events:[{date:a.date,label:'処置を提案',by:a.assessor}],createdAt:now()};await put('treatments',tr,'propose')}
+  toast('判定を確定しました');location.replace('#/tree/'+t.id)};
+}
+
+/* ===================== 処置：所有者判断・実施 ===================== */
+async function decide(id){
+ const x=await get('treatments',id);
+ const r=await dialog('所有者の判断を記録',`<p class="sub">${h(x.proposal)}</p>
+ <label class="f"><span>判断</span><select name="d" required><option value="">選択</option><option>実施する</option><option>見送る</option><option>保留（検討中）</option></select></label>
+ <label class="f"><span>判断した人（所有者側の氏名・役職）*</span><input name="by" required></label>
+ <label class="f"><span>日付</span><input type="date" name="date" value="${today()}"></label>
+ <label class="f"><span>理由・伝え方（説明した内容、書面の有無など）</span><textarea name="memo"></textarea></label>`);
+ if(!r)return;
+ x.status={'実施する':'実施予定','見送る':'見送り','保留（検討中）':'保留'}[r.d];
+ x.events.push({date:r.date,label:'所有者判断：'+r.d,by:r.by,memo:r.memo,at:now()});
+ await put('treatments',x,'decision');toast('記録しました');route();
+}
+async function markDone(id){
+ const x=await get('treatments',id);
+ const r=await dialog('処置の実施を記録',`<label class="f"><span>実施日</span><input type="date" name="date" value="${today()}" required></label>
+ <label class="f"><span>実施内容</span><textarea name="memo" required></textarea></label><label class="f"><span>実施者</span><input name="by" value="${h(S.name)}"></label>`);
+ if(!r)return;
+ x.status='実施済み';x.events.push({date:r.date,label:'処置を実施',by:r.by,memo:r.memo,at:now()});
+ await put('treatments',x,'done');toast('記録しました');route();
+}
+
+/* ===================== 位置図（オフラインのSVG） ===================== */
+function mapSVG(trees,gradeOf,W=700,H=420){
+ const pts=trees.filter(t=>t.lat&&t.lng).map(t=>({t,lat:+t.lat,lng:+t.lng}));
+ if(!pts.length)return '<p class="sub">位置情報のある木がないため、位置図は省略しました。</p>';
+ const lat0=pts.reduce((s,p)=>s+p.lat,0)/pts.length,kx=111320*Math.cos(lat0*Math.PI/180),ky=110540;
+ pts.forEach(p=>{p.x=p.lng*kx;p.y=-p.lat*ky});
+ const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y),x0=Math.min(...xs),y0=Math.min(...ys),dx=Math.max(...xs)-x0||1,dy=Math.max(...ys)-y0||1,pad=34;
+ const k=Math.min((W-pad*2)/dx,(H-pad*2)/dy,40);
+ const ox=(W-dx*k)/2,oy=(H-dy*k)/2;
+ const nice=[1,2,5,10,20,50,100,200,500,1000];const target=(W*0.2)/k;const m=nice.find(n=>n>=target)||1000;
+ const col={A:'#2e7d32',B1:'#c9a400',B2:'#e07b00',C:'#c62828'};
+ return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif"><rect width="${W}" height="${H}" fill="#fafaf7"/>
+ ${pts.map(p=>{const X=ox+(p.x-x0)*k,Y=oy+(p.y-y0)*k,g=gradeOf(p.t.id);return `<circle cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" r="7" fill="${col[g]||'#8a918c'}" stroke="#fff" stroke-width="1.5"/><text x="${(X+9).toFixed(1)}" y="${(Y+4).toFixed(1)}" font-size="12">${h(p.t.treeNo)}</text>`}).join('')}
+ <g transform="translate(${W-20-m*k},${H-18})"><line x1="0" y1="0" x2="${m*k}" y2="0" stroke="#333" stroke-width="2"/><text x="0" y="-5" font-size="11">${m}m</text></g>
+ <g transform="translate(${W-24},26)"><path d="M0,-14 L6,4 L0,0 L-6,4Z" fill="#333"/><text x="-4" y="18" font-size="11">N</text></g></svg>`;
+}
+
+/* ===================== 報告書 ===================== */
+async function viewReport(siteId){
+ const s=await get('sites',siteId);if(!s)return notFound();
+ setTitle('報告書',true);
+ const d=await siteData(siteId);
+ const effA=effective(d.asms),effI=effective(d.insps).filter(i=>i.status==='final');
+ const years=[...new Set([...effA,...effI].map(x=>x.date.slice(0,4)))].sort().reverse();
+ const y=qs().get('y')||years[0]||String(new Date().getFullYear());
+ const cur={},prv={},ci={};
+ for(const t of d.trees){
+  const as=effA.filter(a=>a.treeId===t.id);
+  cur[t.id]=as.filter(a=>a.date.slice(0,4)===y).reduce((m,a)=>!m||later(a,m)?a:m,null);
+  prv[t.id]=as.filter(a=>a.date.slice(0,4)<y).reduce((m,a)=>!m||later(a,m)?a:m,null);
+  ci[t.id]=effI.filter(i=>i.treeId===t.id&&i.date.slice(0,4)===y).reduce((m,i)=>!m||later(i,m)?i:m,null);
+ }
+ const cnt=src=>{const c={A:0,B1:0,B2:0,C:0,N:0};d.trees.forEach(t=>c[src[t.id]?src[t.id].grade:'N']++);return c};
+ const cc=cnt(cur),pc=cnt(prv);
+ const recs=new Set(),asrs=new Set();Object.values(ci).forEach(i=>i&&recs.add(i.recorder));Object.values(cur).forEach(a=>a&&asrs.add(a.assessor+(a.qual?'（'+a.qual+'）':'')));
+ const dates=Object.values(ci).filter(Boolean).map(i=>i.date).sort();
+ const risk=d.trees.filter(t=>cur[t.id]&&['B2','C'].includes(cur[t.id].grade));
+ const riskBlocks=[];
+ for(const t of risk){const a=cur[t.id],i=ci[t.id];const ph=i?(await photosOf(i)):[];const p=ph.find(x=>x.kind==='全体')||ph[0];
+  const tr=d.trts.filter(x=>x.assessmentId===a.id)[0];
+  riskBlocks.push(`<div class="blk">${p?`<img src="${purl(p)}">`:''}<b>No.${h(t.treeNo)} ${h(t.species)}</b>　${badge(a.grade)} ${h(GRADES[a.grade])}
+  <div>到達範囲：${h(t.targets.join('、')||'―')}／通行：${h(t.traffic||'―')}</div>
+  <div>点検所見：${h(partsSummary(i))}</div><div>判定所見：${h(a.opinion)}</div>
+  <div>処置提案：${h((a.proposals||[]).join('、')||'なし')}${a.proposalNote?'（'+h(a.proposalNote)+'）':''}</div>
+  ${tr?`<div>処置の状況：<b>${h(tr.status)}</b>　${h(tr.events.slice(-1)[0].date)}</div>`:''}<div class="clear"></div></div>`)}
+ const trs=d.trts.filter(x=>x.events.some(e=>e.date.slice(0,4)===y)||['提案中','保留','実施予定'].includes(x.status));
+ const treeNo=id=>(d.trees.find(t=>t.id===id)||{}).treeNo;
+ const head=await get('meta','auditHead');
+ const gc=(c,g)=>c[g];
+ app.innerHTML=`<div class="bar noprint"><select id="ys" style="width:auto">${(years.length?years:[y]).map(v=>`<option ${v===y?'selected':''}>${v}</option>`).join('')}</select>
+ <button class="btn primary" onclick="print()">印刷・PDF保存</button></div>
+ <p class="sub noprint">「印刷」で保存先に「PDFに保存」を選ぶとPDFになります。写真が多い場合は表示を待ってから印刷してください。</p>
+ <div class="rep">
+ <h1>樹木点検記録　${h(y)}年度</h1>
+ <div>${h(s.name)}　${h(s.owner?'（'+s.owner+'）':'')}</div>
+ <div class="sub">所在地：${h(s.address||'―')}　点検期間：${dates.length?h(dates[0])+' 〜 '+h(dates[dates.length-1]):'―'}</div>
+ <div class="sub">記録者：${h([...recs].join('、')||'―')}　判定者：${h([...asrs].join('、')||'―')}</div>
+ <div class="sub">作成：${h(S.org||'')} ${h(S.contact||'')}　${h(fmtDT(now()))}</div>
+ <h2>1. 概要</h2>
+ <table><tr><th></th>${['A','B1','B2','C'].map(g=>`<th>${g} ${GRADES[g]}</th>`).join('')}<th>未判定</th><th>計</th></tr>
+ <tr><th>${h(y)}年度</th>${['A','B1','B2','C','N'].map(g=>`<td>${gc(cc,g)}</td>`).join('')}<td>${d.trees.length}</td></tr>
+ <tr><th>前回まで</th>${['A','B1','B2','C','N'].map(g=>`<td>${gc(pc,g)}</td>`).join('')}<td>${d.trees.length}</td></tr></table>
+ <p>判定区分は街路樹診断等の外観診断に準じ、A・B1は概ね3年後、B2は1年後に再点検、Cは速やかな処置を推奨します。</p>
+ <h2>2. 位置図</h2>${mapSVG(d.trees,id=>cur[id]?cur[id].grade:(prv[id]?prv[id].grade:null))}
+ <h2 class="pb">3. 判定一覧</h2>
+ <table><tr><th>No</th><th>樹種</th><th>幹周</th><th>樹高</th><th>判定</th><th>前回</th><th>点検所見</th><th>処置提案</th><th>次回点検</th></tr>
+ ${d.trees.map(t=>{const a=cur[t.id],p=prv[t.id],i=ci[t.id],du=nextDue(a);
+  return `<tr><td>${h(t.treeNo)}</td><td>${h(t.species)}</td><td>${h(t.girth)}</td><td>${h(t.height)}</td><td>${a?badge(a.grade):(i?'未判定':'未点検')}</td><td>${p?h(p.grade):'―'}</td>
+  <td>${i?h(partsSummary(i)):''}</td><td>${a?h((a.proposals||[]).join('、')):''}</td><td>${du?h(du.date||du.label):''}</td></tr>`}).join('')}</table>
+ <h2>4. 要対応木（B2・C）</h2>${riskBlocks.join('')||'<p>該当なし</p>'}
+ <h2>5. 処置の状況</h2>
+ ${trs.length?`<table><tr><th>No</th><th>提案内容</th><th>状況</th><th>経過</th></tr>${trs.map(x=>`<tr><td>${h(treeNo(x.treeId))}</td><td>${h(x.proposal)}</td><td><b>${h(x.status)}</b></td>
+ <td>${x.events.map(e=>`${h(e.date)} ${h(e.label)}${e.by?'（'+h(e.by)+'）':''}${e.memo?'：'+h(e.memo):''}`).join('<br>')}</td></tr>`).join('')}</table>`:'<p>該当なし</p>'}
+ <h2>6. 注意事項</h2><div style="white-space:pre-wrap;font-size:12px">${h(S.disclaimer)}</div>
+ <h2>7. 記録の検証値</h2>
+ <p style="font-size:11px">本記録はすべての作成・訂正を追記のみの履歴として保存しています。以下は作成時点の履歴の検証値（SHA-256）です。控えと照合することで、本報告書作成後に記録が書き換えられていないことを確認できます。</p>
+ <div class="hash">${h(head?head.hash:'―')}（履歴 ${head?head.count:0}件／${h(fmtDT(head&&head.at))}時点）</div>
+ </div>`;
+ $('#ys').onchange=e=>location.replace(`#/report/${siteId}?y=${e.target.value}`);
+}
+
+/* ===================== 書き出し・バックアップ ===================== */
+function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+async function exportCSV(siteId){
+ const s=await get('sites',siteId);const d=await siteData(siteId);
+ const la=latestBy(effective(d.asms)),li=latestBy(effective(d.insps).filter(i=>i.status==='final'));
+ const head=['木番号','樹種','幹周cm','樹高m','枝張りm','緯度','経度','到達範囲の対象','人の通行','最新点検日','点検種別','樹勢',...PARTS.map(p=>p[1]),'樹上所見','記録者','最新判定','判定日','判定者','資格','所見','処置提案','次回点検','処置状況','備考'];
+ const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const rows=d.trees.map(t=>{const i=li[t.id],a=la[t.id],du=nextDue(a),tr=d.trts.filter(x=>x.treeId===t.id).map(x=>x.proposal+':'+x.status).join(' / ');
+  return [t.treeNo,t.species,t.girth,t.height,t.spread,t.lat,t.lng,t.targets.join('、'),t.traffic,i&&i.date,i&&i.kind,i&&i.vigor,
+   ...PARTS.map(([k])=>{const p=i&&i.parts[k];return p?`${p.sev}${p.sym.length?'('+p.sym.join('・')+')':''}${p.memo?' '+p.memo:''}`:''}),
+   i&&i.aerial,i&&i.recorder,a&&a.grade,a&&a.date,a&&a.assessor,a&&a.qual,a&&a.opinion,a&&(a.proposals||[]).join('、'),du&&(du.date||du.label),tr,t.note].map(q).join(',')});
+ download(`${s.name}_樹木台帳_${today()}.csv`,new Blob(['\ufeff'+[head.map(q).join(','),...rows].join('\r\n')],{type:'text/csv'}));
+}
+const blobToDataURL=b=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(b)});
+async function backup(){
+ toast('バックアップを作成中…');
+ const out={app:'jumoku-karte',version:1,exportedAt:now(),stores:{}};
+ for(const s of ['sites','trees','inspections','assessments','treatments','audit','meta'])out.stores[s]=await all(s);
+ const ps=await all('photos');out.stores.photos=[];
+ for(const p of ps){const {blob,_u,...rest}=p;out.stores.photos.push({...rest,dataURL:await blobToDataURL(blob)})}
+ download(`樹木カルテ_backup_${today()}.json`,new Blob([JSON.stringify(out)],{type:'application/json'}));
+ await P(os('meta','readwrite').put({id:'lastBackup',at:now()}));
+}
+async function restore(file){
+ const j=JSON.parse(await file.text());
+ if(j.app!=='jumoku-karte'){alert('このアプリのバックアップではありません');return}
+ if(!confirm('現在の端末内のデータをすべて消去し、バックアップの内容で置き換えます。よろしいですか？'))return;
+ for(const s of ['sites','trees','inspections','assessments','treatments','photos','audit','meta']){
+  await P(os(s,'readwrite').clear());
+  for(const o of j.stores[s]||[]){let v=o;if(s==='photos'){const {dataURL,...rest}=o;v={...rest,blob:await (await fetch(dataURL)).blob()}}
+   await P(os(s,'readwrite').put(v))}}
+ await loadSettings();toast('復元しました');go('#/');
+}
+
+/* ===================== 画面：設定 ===================== */
+async function viewSettings(){
+ setTitle('設定',false);
+ const est=navigator.storage&&navigator.storage.estimate?await navigator.storage.estimate():null;
+ const persisted=navigator.storage&&navigator.storage.persisted?await navigator.storage.persisted():null;
+ const lb=await get('meta','lastBackup');
+ app.innerHTML=`<form id="f">
+ <fieldset><legend>使用者</legend>
+ <label class="f"><span>氏名（記録・判定に残ります）</span><input name="name" value="${h(S.name)}"></label>
+ <label class="f"><span>モード</span><select name="role"><option value="recorder" ${S.role==='recorder'?'selected':''}>記録者（事実の記録）</option><option value="assessor" ${S.role==='assessor'?'selected':''}>判定者（樹木医による判定）</option></select></label>
+ <label class="f"><span>資格・登録番号（判定者の場合）</span><input name="qual" value="${h(S.qual)}" placeholder="例：樹木医 第○○号"></label></fieldset>
+ <fieldset><legend>報告書</legend>
+ <label class="f"><span>事業者名</span><input name="org" value="${h(S.org)}"></label>
+ <label class="f"><span>連絡先</span><input name="contact" value="${h(S.contact)}"></label>
+ <label class="f"><span>注意事項（報告書に記載）</span><textarea name="disclaimer" style="min-height:160px">${h(S.disclaimer)}</textarea></label></fieldset>
+ <div class="row end" style="margin-bottom:16px"><button class="btn primary">設定を保存</button></div></form>
+ <fieldset><legend>データ</legend>
+ <p class="sub">データはこの端末内だけに保存されています。端末の故障・紛失に備え、定期的にバックアップを取ってください。<br>
+ 最終バックアップ：${lb?h(fmtDT(lb.at)):'<b style="color:var(--C)">未実施</b>'}　使用量：${est?Math.round(est.usage/1048576)+'MB':'不明'}
+ ／消去防止：${persisted===null?'不明':persisted?'有効':'<b>無効</b>'}</p>
+ <div class="bar"><button class="btn" id="bk">バックアップ（JSON）</button><button class="btn" id="rs">復元</button>
+ ${persisted===false?'<button class="btn" id="ps">消去防止を有効にする</button>':''}<input type="file" id="rf" accept=".json,application/json" hidden></div></fieldset>
+ <fieldset><legend>記録の検証</legend>
+ <p class="sub">すべての保存・訂正・削除は、改ざんを検知できる履歴（ハッシュチェーン）に追記されています。</p>
+ <div class="bar"><button class="btn" id="vf">検証する</button></div><div id="vr"></div></fieldset>`;
+ $('#f').onsubmit=async e=>{e.preventDefault();Object.assign(S,Object.fromEntries(new FormData(e.target)));await saveSettings();toast('保存しました')};
+ $('#bk').onclick=backup;$('#rs').onclick=()=>$('#rf').click();$('#rf').onchange=e=>e.target.files[0]&&restore(e.target.files[0]);
+ if($('#ps'))$('#ps').onclick=async()=>{const ok=await navigator.storage.persist();toast(ok?'有効にしました':'ブラウザが許可しませんでした（ホーム画面に追加すると許可されやすくなります）');viewSettings()};
+ $('#vf').onclick=async()=>{$('#vr').textContent='検証中…';const r=await verifyChain();
+  $('#vr').innerHTML=`<p>${r.broken.length||r.mismatch.length?'<b style="color:var(--C)">不整合があります</b>':'<b style="color:var(--A)">問題ありません</b>'}　履歴 ${r.count}件</p>
+  ${r.broken.length?`<p class="sub">履歴の連鎖が切れている箇所：${r.broken.join(', ')}</p>`:''}${r.mismatch.length?`<p class="sub">履歴と一致しない記録：${h(r.mismatch.slice(0,20).join(', '))}</p>`:''}
+  <div class="hash">${h(r.head)}</div>`};
+}
+
+/* ===================== ルーター ===================== */
+function notFound(){app.innerHTML='<p class="empty">見つかりません。</p>'}
+const routes=[
+ [/^#?\/?$/,()=>viewHome()],
+ [/^#\/site\/new$/,()=>viewSiteEdit()],
+ [/^#\/site\/([^/]+)\/edit$/,id=>viewSiteEdit(id)],
+ [/^#\/site\/([^/]+)\/tree\/new$/,sid=>viewTreeEdit(sid)],
+ [/^#\/site\/([^/]+)$/,id=>viewSite(id)],
+ [/^#\/tree\/([^/]+)\/edit$/,id=>viewTreeEdit(null,id)],
+ [/^#\/tree\/([^/]+)\/inspect$/,id=>viewInspection(id)],
+ [/^#\/tree\/([^/]+)$/,id=>viewTree(id)],
+ [/^#\/insp\/([^/]+)\/assess$/,id=>viewAssess(id)],
+ [/^#\/insp\/([^/]+)$/,id=>viewInspection(null,id)],
+ [/^#\/report\/([^/]+)$/,id=>viewReport(id)],
+ [/^#\/settings$/,()=>viewSettings()],
+];
+async function route(){
+ const path=location.hash.split('?')[0];
+ $('#tab-home').classList.toggle('on',!path.startsWith('#/settings'));$('#tab-set').classList.toggle('on',path.startsWith('#/settings'));
+ for(const [re,fn] of routes){const m=path.match(re);if(m){try{await fn(...m.slice(1))}catch(e){console.error(e);app.innerHTML=`<p class="empty">エラー：${h(e.message)}</p>`}window.scrollTo(0,0);return}}
+ notFound();
+}
+window.addEventListener('hashchange',route);
+(async()=>{
+ await openDB();await loadSettings();route();
+ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
